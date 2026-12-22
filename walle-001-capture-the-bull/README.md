@@ -1,13 +1,13 @@
 # Capture the Bull
 
-A standalone browser implementation of **Capture the Bull**, a traditional South Asian asymmetric hunt board game played on a 5×5 Alquerque grid. Ships as a single self-contained HTML file (`capture_bull_game.html`) with built-in local AI, sound effects, move history, and both **1 Bull (Classic)** and **2 Bulls (Bagh Guti)** variants.
+A standalone browser implementation of **Capture the Bull**, a traditional South Asian asymmetric hunt board game played on a 5×5 Alquerque grid. Ships as a single self-contained HTML file (`index.html`) with built-in local AI, sound effects, move history, and both **1 Bull (Classic)** and **2 Bulls (Bagh Guti)** variants.
 
 ## Quick Start & Hosting
 
 No build tools, Node.js, or backend server are required.
 
-- **Play locally:** Double-click `capture_bull_game.html` to open it directly in any modern browser.
-- **Host on a static site:** Upload `capture_bull_game.html` (or rename it to `index.html`) to GitHub Pages, Netlify, Vercel, Cloudflare Pages, or any standard web host.
+- **Play locally:** Open `walle-001-capture-the-bull/index.html` directly in any modern browser (or launch it from the root [walle gallery](../index.html)).
+- **Host on a static site:** Deployed directly as part of the root `walle` Cloudflare Pages site at `/walle-001-capture-the-bull/`, or upload `index.html` standalone to any static web host.
 - **External dependency:** The page loads Tailwind CSS (`3.4.17`) from `cdn.tailwindcss.com` for styling. All game logic, SVG board rendering, AI search, and Web Audio synthesis run 100% locally in the browser with zero API calls.
 
 ## Game Variants

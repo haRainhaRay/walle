@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>walle — Random Projects &amp; Experiments</title>
+  <meta name="description" content="Just like Wall.E collecting random objects, walle is a shelf of curiosity-driven experiments, small browser games, and fun web projects." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23201b16'/%3E%3Crect x='4.5' y='9.5' width='10.5' height='13' rx='3.8' fill='none' stroke='%23e0a443' stroke-width='2.2'/%3E%3Crect x='17' y='9.5' width='10.5' height='13' rx='3.8' fill='none' stroke='%23e0a443' stroke-width='2.2'/%3E%3Ccircle cx='9.8' cy='16' r='2.4' fill='%23f4efe6'/%3E%3Ccircle cx='22.2' cy='16' r='2.4' fill='%23f4efe6'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #141210;
+      --bg-glow: rgba(224, 164, 67, 0.06);
+      --surface: #1c1916;
+      --surface-hover: #221e1a;
+      --border: rgba(244, 239, 230, 0.08);
+      --border-hover: rgba(224, 164, 67, 0.34);
+      --text: #f4efe6;
+      --text-muted: #a89f91;
+      --text-subtle: #787066;
+      --accent: #e0a443;
+      --accent-soft: rgba(224, 164, 67, 0.14);
+      --radius: 16px;
+      --shadow-card: 0 10px 30px rgba(0, 0, 0, 0.28);
+      --shadow-card-hover: 0 18px 42px rgba(0, 0, 0, 0.42);
+      --font-display: "Space Grotesk", system-ui, -apple-system, sans-serif;
+      --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      color-scheme: dark;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: var(--font-sans);
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(ellipse 80% 50% at 50% -10%, var(--bg-glow), transparent 70%);
+      color: var(--text);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Header */
+    .site-header {
+      padding: 56px 0 36px;
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      color: var(--text);
+      text-decoration: none;
+    }
+
+    .brand-mark {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(160deg, #2a241d 0%, #1a1714 100%);
+      border: 1px solid rgba(224, 164, 67, 0.25);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: clamp(1.85rem, 3vw, 2.35rem);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1;
+    }
+
+    .collection-count {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .lead {
+      margin: 0;
+      max-width: 58ch;
+      font-size: 1.02rem;
+      color: var(--text-muted);
+    }
+
+    /* Divider */
+    .shelf-divider {
+      height: 1px;
+      background: linear-gradient(
+        90deg,
+        var(--border) 0%,
+        rgba(244, 239, 230, 0.14) 30%,
+        var(--border) 100%
+      );
+      margin-bottom: 36px;
+    }
+
+    /* Main Grid */
+    main {
+      flex: 1;
+      padding-bottom: 72px;
+    }
+
+    .projects-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 24px;
+    }
+
+    .project-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      background: linear-gradient(180deg, #1f1b17 0%, var(--surface) 100%);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow-card);
+      transition:
+        transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+        border-color 0.24s ease,
+        box-shadow 0.24s ease,
+        background-color 0.24s ease;
+    }
+
+    .project-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--border-hover);
+      box-shadow: var(--shadow-card-hover);
+    }
+
+    .card-preview-link {
+      display: block;
+      text-decoration: none;
+      overflow: hidden;
+      background: #171411;
+      border-bottom: 1px solid var(--border);
+      aspect-ratio: 16 / 10;
+    }
+
+    .card-preview {
+      width: 100%;
+      height: 100%;
+      display: block;
+      transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .project-card:hover .card-preview {
+      transform: scale(1.03);
+    }
+
+    .card-body {
+      padding: 20px 22px 18px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+
+    .card-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    .card-id {
+      color: var(--accent);
+    }
+
+    .card-kind {
+      color: var(--text-subtle);
+    }
+
+    .card-title {
+      margin: 0 0 8px;
+      font-family: var(--font-display);
+      font-size: 1.25rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      line-height: 1.25;
+    }
+
+    .card-title a {
+      color: var(--text);
+      text-decoration: none;
+      transition: color 0.2s ease;
+    }
+
+    .card-title a:hover,
+    .project-card:hover .card-title a {
+      color: #fff8eb;
+    }
+
+    .card-title a:focus-visible,
+    .card-cta:focus-visible,
+    .card-docs:focus-visible,
+    .card-preview-link:focus-visible,
+    .footer-link:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+      border-radius: 4px;
+    }
+
+    .card-desc {
+      margin: 0 0 20px;
+      font-size: 0.92rem;
+      color: var(--text-muted);
+      flex: 1;
+    }
+
+    .card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(244, 239, 230, 0.06);
+    }
+
+    .card-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    .card-cta .arrow {
+      display: inline-block;
+      transition: transform 0.2s ease;
+    }
+
+    .project-card:hover .card-cta .arrow {
+      transform: translateX(3px);
+    }
+
+    .card-docs {
+      font-size: 0.82rem;
+      color: var(--text-subtle);
+      text-decoration: none;
+      transition: color 0.2s ease;
+    }
+
+    .card-docs:hover {
+      color: var(--text-muted);
+    }
+
+    /* Footer */
+    .site-footer {
+      padding: 24px 0 36px;
+      border-top: 1px solid rgba(244, 239, 230, 0.06);
+      font-size: 0.82rem;
+      color: var(--text-subtle);
+    }
+
+    .footer-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .footer-link {
+      color: var(--text-muted);
+      text-decoration: none;
+      transition: color 0.2s ease;
+    }
+
+    .footer-link:hover {
+      color: var(--accent);
+    }
+
+    /* Fallback for disabled JS */
+    .noscript-card {
+      padding: 24px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+    }
+
+    .noscript-card a {
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    @media (max-width: 600px) {
+      .site-header {
+        padding: 40px 0 28px;
+      }
+
+      .container {
+        padding: 0 18px;
+      }
+
+      .projects-grid {
+        grid-template-columns: 1fr;
+        gap: 18px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .project-card,
+      .card-preview,
+      .card-cta .arrow {
+        transition: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container">
+      <div class="header-top">
+        <a href="./index.html" class="brand" aria-label="walle home">
+          <span class="brand-mark" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+              <rect x="3" y="6.5" width="8.5" height="11" rx="3.2" stroke="#e0a443" stroke-width="1.8" />
+              <rect x="12.5" y="6.5" width="8.5" height="11" rx="3.2" stroke="#e0a443" stroke-width="1.8" />
+              <circle cx="7.6" cy="12" r="2.1" fill="#f4efe6" />
+              <circle cx="16.4" cy="12" r="2.1" fill="#f4efe6" />
+            </svg>
+          </span>
+          <h1>walle</h1>
+        </a>
+        <div id="collection-count" class="collection-count">01 project</div>
+      </div>
+      <p class="lead">
+        A shelf of random projects, browser games, and curiosity-driven experiments collected over time.
+      </p>
+    </div>
+  </header>
+
+  <main>
+    <div class="container">
+      <div class="shelf-divider" aria-hidden="true"></div>
+      <section id="projects-grid" class="projects-grid" aria-label="Projects"></section>
+
+      <noscript>
+        <div class="noscript-card">
+          <p><a href="./walle-001-capture-the-bull/index.html">WALLE-001 — Capture the Bull</a></p>
+          <p>Traditional 5×5 Alquerque asymmetric hunt board game with local AI and sound effects.</p>
+        </div>
+      </noscript>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>walle · hosted on Cloudflare</span>
+      <a href="https://github.com/haRainhaRay/walle" class="footer-link" target="_blank" rel="noopener noreferrer">
+        GitHub ↗
+      </a>
+    </div>
+  </footer>
+
+  <script>
+    // Add new projects here. Once the list passes 10 items, enable category
+    // grouping/filtering in the UI using each project's `category` field.
+    const PROJECTS = [
+      {
+        id: "WALLE-001",
+        title: "Capture the Bull",
+        description:
+          "Traditional South Asian 5×5 Alquerque hunt game with 1 Bull (Classic) and 2 Bulls (Bagh Guti) variants, local AI, undo history, and synthesized audio.",
+        href: "./walle-001-capture-the-bull/index.html",
+        docsUrl: "https://github.com/haRainhaRay/walle/tree/main/walle-001-capture-the-bull",
+        kind: "Browser Game",
+        cta: "Play",
+        category: "games",
+        preview: "alquerque"
+      }
+    ];
+
+    function escapeHtml(value) {
+      return String(value)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function renderPreview(type, title) {
+      if (type === "alquerque") {
+        // Stylized 5x5 Alquerque board preview matching Capture the Bull's start state.
+        const coords = [110, 145, 180, 215, 250];
+        const yCoords = [38, 71, 104, 137, 170];
+        const lines = [];
+
+        // Orthogonal grid lines
+        for (let i = 0; i < 5; i++) {
+          lines.push(`<line x1="${coords[0]}" y1="${yCoords[i]}" x2="${coords[4]}" y2="${yCoords[i]}" />`);
+          lines.push(`<line x1="${coords[i]}" y1="${yCoords[0]}" x2="${coords[i]}" y2="${yCoords[4]}" />`);
+        }
+        // Main diagonals & diamond
+        lines.push(`<line x1="${coords[0]}" y1="${yCoords[0]}" x2="${coords[4]}" y2="${yCoords[4]}" />`);
+        lines.push(`<line x1="${coords[4]}" y1="${yCoords[0]}" x2="${coords[0]}" y2="${yCoords[4]}" />`);
+        lines.push(`<line x1="${coords[2]}" y1="${yCoords[0]}" x2="${coords[0]}" y2="${yCoords[2]}" />`);
+        lines.push(`<line x1="${coords[0]}" y1="${yCoords[2]}" x2="${coords[2]}" y2="${yCoords[4]}" />`);
+        lines.push(`<line x1="${coords[2]}" y1="${yCoords[4]}" x2="${coords[4]}" y2="${yCoords[2]}" />`);
+        lines.push(`<line x1="${coords[4]}" y1="${yCoords[2]}" x2="${coords[2]}" y2="${yCoords[0]}" />`);
+
+        // Wooden pegs
+        const pegs = [];
+        for (let r = 0; r < 5; r++) {
+          for (let c = 0; c < 5; c++) {
+            const rad = (r + c) % 2 === 0 ? 3.2 : 2;
+            pegs.push(`<circle cx="${coords[c]}" cy="${yCoords[r]}" r="${rad}" fill="#5e4326" />`);
+          }
+        }
+
+        // 4 Buffalo stacks (B2, D2, B4, D4)
+        const stacks = [
+          [1, 1],
+          [3, 1],
+          [1, 3],
+          [3, 3]
+        ]
+          .map(
+            ([c, r]) => `
+            <g>
+              <circle cx="${coords[c]}" cy="${yCoords[r]}" r="12" fill="#292524" stroke="#d6c6a8" stroke-width="1.6" />
+              <text x="${coords[c]}" y="${yCoords[r] + 4}" text-anchor="middle" fill="#f5efe4" font-family="JetBrains Mono, monospace" font-size="11" font-weight="600">5</text>
+            </g>`
+          )
+          .join("");
+
+        return `
+          <svg class="card-preview" viewBox="0 0 360 208" role="img" aria-label="${escapeHtml(title)} board preview" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="wood-bg" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#3c2a1b" />
+                <stop offset="100%" stop-color="#22170f" />
+              </linearGradient>
+              <radialGradient id="bull-glow" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#ef4444" stop-opacity="0.35" />
+                <stop offset="100%" stop-color="#ef4444" stop-opacity="0" />
+              </radialGradient>
+            </defs>
+            <rect width="360" height="208" fill="#181411" />
+            <rect x="86" y="18" width="188" height="172" rx="14" fill="url(#wood-bg)" stroke="#6d4c2d" stroke-opacity="0.55" stroke-width="1.5" />
+            <g stroke="#9d7348" stroke-opacity="0.55" stroke-width="1.6" stroke-linecap="round">
+              ${lines.join("")}
+            </g>
+            ${pegs.join("")}
+            ${stacks}
+            <circle cx="${coords[2]}" cy="${yCoords[2]}" r="26" fill="url(#bull-glow)" />
+            <circle cx="${coords[2]}" cy="${yCoords[2]}" r="13.5" fill="#b91c1c" stroke="#fca5a5" stroke-width="2" />
+            <circle cx="${coords[2]}" cy="${yCoords[2]}" r="4.5" fill="#fef2f2" fill-opacity="0.92" />
+          </svg>`;
+      }
+
+      // Clean default geometric thumbnail for future projects without a custom preview
+      return `
+        <svg class="card-preview" viewBox="0 0 360 208" role="img" aria-label="${escapeHtml(title)} preview" xmlns="http://www.w3.org/2000/svg">
+          <rect width="360" height="208" fill="#181411" />
+          <circle cx="180" cy="104" r="52" fill="none" stroke="#e0a443" stroke-opacity="0.22" stroke-width="1.5" />
+          <rect x="148" y="72" width="64" height="64" rx="14" fill="#231e19" stroke="#e0a443" stroke-opacity="0.5" stroke-width="1.5" />
+          <circle cx="180" cy="104" r="8" fill="#e0a443" />
+        </svg>`;
+    }
+
+    function renderProjects() {
+      const grid = document.getElementById("projects-grid");
+      const countEl = document.getElementById("collection-count");
+
+      const total = PROJECTS.length;
+      const padded = String(total).padStart(2, "0");
+      countEl.textContent = `${padded} ${total === 1 ? "project" : "projects"}`;
+
+      grid.innerHTML = PROJECTS.map(
+        (project) => `
+          <article class="project-card" id="project-${escapeHtml(project.id.toLowerCase())}">
+            <a class="card-preview-link" href="${escapeHtml(project.href)}" aria-label="Open ${escapeHtml(project.title)}">
+              ${renderPreview(project.preview, project.title)}
+            </a>
+            <div class="card-body">
+              <div class="card-meta">
+                <span class="card-id">${escapeHtml(project.id)}</span>
+                <span class="card-kind">${escapeHtml(project.kind)}</span>
+              </div>
+              <h2 class="card-title">
+                <a href="${escapeHtml(project.href)}">${escapeHtml(project.title)}</a>
+              </h2>
+              <p class="card-desc">${escapeHtml(project.description)}</p>
+              <div class="card-footer">
+                <a class="card-cta" href="${escapeHtml(project.href)}">
+                  <span>${escapeHtml(project.cta || "Open")}</span>
+                  <span class="arrow" aria-hidden="true">→</span>
+                </a>
+                ${
+                  project.docsUrl
+                    ? `<a class="card-docs" href="${escapeHtml(project.docsUrl)}" target="_blank" rel="noopener noreferrer">Notes ↗</a>`
+                    : ""
+                }
+              </div>
+            </div>
+          </article>
+        `
+      ).join("");
+    }
+
+    renderProjects();
+  </script>
+</body>
+</html>
